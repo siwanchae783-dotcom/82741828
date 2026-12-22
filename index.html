@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>소개팅 연애 타로</title>
+<meta name="description" content="타로 78장으로 보는 소개팅 연애운">
+<meta property="og:type" content="website">
+<meta property="og:title" content="💘 소개팅 연애 타로">
+<meta property="og:description" content="내 이름과 상대 이름을 넣고 타로 78장으로 연애운 보기">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8eaf1;--panel:#fff;--ink:#35183a;--sub:#76547a;--acc:#a82f66;--gold:#e3bd6a;--cream:#fff3d6;--back:#5b2257;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d0f29;--panel:#2d1a3c;--ink:#fbeaf5;--sub:#c9a9c9;--acc:#ff9ec4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d0f29;--panel:#2d1a3c;--ink:#fbeaf5;--sub:#c9a9c9;--acc:#ff9ec4;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Gowun Batang',serif;line-height:1.6;word-break:keep-all}
+main{max-width:36rem;margin:0 auto;padding:1.5rem .8rem 3rem;text-align:center}
+h1{margin:0;font-size:2rem}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--acc);border-radius:2rem;padding:.45rem .9rem;cursor:pointer}
+button[aria-pressed="true"]{background:var(--acc);color:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin:.8rem 0}
+#deck{display:grid;grid-template-columns:repeat(8,1fr);gap:.3rem}
+#deck button{aspect-ratio:2/3;padding:0;border-radius:.35rem;border:2px double var(--gold);background:radial-gradient(circle,var(--gold) 0 10%,transparent 12%),repeating-conic-gradient(var(--back) 0 15deg,#83346f 0 30deg)}
+#deck button:disabled{opacity:.2}
+article{display:flex;gap:.8rem;align-items:center;text-align:left;background:var(--panel);border-radius:.8rem;padding:.7rem;margin:.7rem 0}
+article h2{margin:0;font-size:1.1rem}
+article p{margin:.3rem 0}
+article small{color:var(--acc)}
+.card{flex:0 0 9rem;height:15rem;display:flex;flex-direction:column;align-items:center;padding:.6rem;border:5px double var(--gold);border-radius:.7rem;color:var(--cream);background:radial-gradient(var(--gold) 1px,transparent 1.5px) 0 0/14px 14px,var(--c);animation:flip .6s}
+.art{flex:1;width:100%;margin:.3rem 0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:3px;border-radius:4rem 4rem .4rem .4rem;background:var(--c);font-size:1.3rem}
+.art::before,.art::after{width:100%;text-align:center;font-size:.8rem;color:var(--gold)}
+.art::before{content:'✦ ☾ ✦'}
+.art::after{content:'♡ ✧ ❀ ✧ ♡'}
+.art i{font-style:normal;width:33%;text-align:center}
+.art i.big{width:100%;font-size:3.5rem}
+.rev .art{transform:rotate(180deg)}
+@keyframes flip{from{transform:rotateY(90deg)}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+#score{font-size:1.5rem;color:var(--acc)}
+textarea{width:100%;font:inherit;background:var(--panel);color:var(--ink)}
+input{flex:1;min-width:8rem;font:inherit;text-align:center;padding:.5rem .8rem;border:1px solid var(--acc);border-radius:2rem;background:var(--panel);color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>💘 소개팅 연애 타로</h1>
+<p>상대를 떠올리며 78장 중에서 골라 보세요.</p>
+<div class="row"><input id="me" placeholder="내 이름" aria-label="내 이름" maxlength="10"><input id="you" placeholder="상대 이름" aria-label="상대 이름" maxlength="10"></div>
+<div class="row" id="modes"></div>
+<p id="hint" aria-live="polite"></p>
+<div class="row"><button id="auto">자동으로 뽑기</button><button id="again">다시 섞기</button></div>
+<div id="deck"></div>
+<p id="score"></p>
+<section id="result" aria-live="polite"></section>
+<button id="copy" hidden>결과 복사</button>
+<p id="msg" role="status"></p>
+<textarea id="out" rows="8" readonly hidden aria-label="복사할 결과"></textarea>
+<p><small>재미로 보는 타로예요. 상대의 진짜 마음은 대화로 확인하세요.</small></p>
+</main>
+<script>
+const M=`🎒,바보,계산 없는 설렘! 즉흥 데이트가 통해요.,가벼운 태도는 티가 나요.
+🪄,마법사,말솜씨가 반짝여요. 대화를 이끌어 보세요.,과장은 금방 들켜요.
+🌙,여사제,신비로운 분위기에 상대가 궁금해해요.,속마음을 감춰 벽이 생겨요.
+🌹,여황제,매력이 만개해요. 미소가 최고의 무기예요.,지나친 챙김은 부담이 돼요.
+👑,황제,듬직한 리드가 믿음을 줘요.,내 방식만 고집하면 멀어져요.
+💒,교황,주선자 덕에 진지한 인연이 돼요.,남의 기준보다 내 마음을 보세요.
+💞,연인,운명 같은 끌림! 서로 마음이 열려요.,끌리지만 가치관이 엇갈려요.
+🐎,전차,직진하세요. 애프터 신청이 성공해요.,밀어붙이면 상대가 뒷걸음쳐요.
+🦁,힘,다정한 인내가 상대의 긴장을 녹여요.,자신 없는 모습은 내려놓으세요.
+🏮,은둔자,조용한 곳의 깊은 대화가 좋아요.,혼자 생각하다 연락이 끊겨요.
+🎡,운명의 수레바퀴,뜻밖의 타이밍에 인연이 와요.,타이밍이 살짝 어긋나요.
+⚖️,정의,솔직하고 대등한 관계가 시작돼요.,저울질이 길어지면 놓쳐요.
+🙃,매달린 사람,상대 입장에서 보면 매력이 보여요.,기다리기만 하면 제자리예요.
+🦋,죽음,지난 연애를 끝내고 새 사랑이 열려요.,옛사람의 그림자가 남아 있어요.
+🍵,절제,따뜻한 차처럼 천천히 스며들어요.,온도 차가 커요. 속도를 맞추세요.
+😈,악마,강렬한 끌림! 겉모습에만 홀리진 마세요.,나쁜 연애 패턴에서 벗어나요.
+⚡,탑,반전 매력에 첫인상이 깨져요.,아찔한 실수를 겨우 피해요.
+🌟,별,이상형에 가까운 인연이 반짝여요.,기대를 낮추면 장점이 보여요.
+🌘,달,알쏭달쏭한 밀당. 확신은 아직 일러요.,오해가 걷히고 마음이 보여요.
+☀️,태양,최고의 케미! 웃다가 애프터가 잡혀요.,즐겁지만 진전은 조금 느려요.
+📯,심판,다시 온 연락이 인연이 돼요.,지난 일을 후회하다 기회를 놓쳐요.
+🌍,세계,썸이 연애로 완성돼요.,마지막 한 걸음이 필요해요.`.split('\n');
+const S=[
+['완드','🔥','#7c2d25','먼저 호감을 표현해 보세요.','97894868537787',`첫눈에 불꽃이 튀어요/설렘이 금방 식어요;다음 만남을 계획해요/망설이다 때를 놓쳐요;연락이 술술 이어져요/답장이 자꾸 늦어져요;편하고 즐거운 자리예요/분위기가 어수선해요;티격태격 밀당이 시작돼요/기싸움은 피하세요;상대 마음을 사로잡아요/잘난 척으로 보일 수 있어요;경쟁자보다 앞서요/괜한 방어막을 치고 있어요;진도가 빠르게 나가요/서두르다 오해가 생겨요;조심스레 한 번 더 도전해요/과거 상처가 발목을 잡아요;애쓰느라 마음이 무거워요/부담을 내려놓으면 풀려요;호기심 어린 연락이 와요/가벼운 관심에 그쳐요;적극적인 상대가 다가와요/불같이 왔다 사라져요;당당한 매력이 빛나요/질투가 고개를 들어요;이끄는 모습에 반해요/자기 이야기만 해요`],
+['컵','🥂','#7d2458','공감하는 한마디가 잘 통해요.','99843744997888',`새 사랑이 차올라요/마음을 아직 닫고 있어요;서로 통하는 케미예요/마음의 속도가 달라요;웃음이 끊이지 않아요/주변 말에 휘둘려요;상대가 눈에 안 들어와요/다시 보니 괜찮은 사람이에요;아쉬움에 머물러 있어요/상처에서 회복해요;추억 이야기로 가까워져요/옛 연인과 비교하지 마세요;환상이 콩깍지를 씌워요/진짜 마음이 선명해져요;다른 인연을 찾아 나서요/갈까 말까 흔들려요;바라던 이상형에 가까워요/기대가 너무 커요;행복한 결말이 보여요/겉과 속이 달라요;수줍은 고백이 찾아와요/감정 기복이 있어요;로맨틱한 데이트 신청이 와요/달콤한 말만 앞서요;다정함이 마음을 열어요/감정에 너무 빠져요;너그럽고 안정적인 상대예요/속을 잘 안 보여요`],
+['소드','🗡️','#23426b','질문을 주고받으며 생각을 확인하세요.','74243633225566',`솔직한 한마디가 통해요/말실수를 조심하세요;선택을 두고 고민해요/드디어 결정을 내려요;아픈 말이 나올 수 있어요/상처가 아물어 가요;잠시 연락을 쉬어가요/다시 움직일 때예요;이기려는 대화는 손해예요/먼저 사과하면 풀려요;서서히 편해져요/과거를 아직 못 떠났어요;숨기는 게 있을 수 있어요/진실이 드러나요;걱정에 스스로 갇혀요/긴장이 풀리기 시작해요;밤새 답장을 곱씹어요/괜한 걱정이었어요;미련을 끊어야 길이 열려요/바닥을 치고 올라가요;상대가 당신을 탐색해요/뒷말이 돌 수 있어요;직진 화법에 놀라요/성급한 판단은 금물이에요;똑 부러진 매력이 통해요/차갑게 보일 수 있어요;지적이고 깊은 대화를 해요/따지는 말투에 지쳐요`],
+['펜타클','🪙','#2e5339','약속 시간과 장소를 꼼꼼히 챙기세요.','86853868797687',`진지한 만남의 씨앗이에요/조건만 보다 놓쳐요;바빠도 시간을 내요/약속이 자꾸 밀려요;알수록 손발이 맞아요/서로 노력이 어긋나요;마음을 아끼며 지켜봐요/꽉 쥔 마음을 풀어요;외로움에 조급해져요/따뜻한 인연이 다가와요;배려를 고르게 주고받아요/한쪽만 베풀고 있어요;천천히 지켜볼 때예요/기다림에 지쳐요;정성만큼 가까워져요/연락이 형식적이 돼요;여유로운 모습이 매력이에요/혼자가 편하다고 느껴요;오래갈 든든한 인연이에요/현실 문제가 끼어들어요;성실한 첫걸음이 보여요/생각만 하고 안 움직여요;느리지만 믿음직해요/답답할 만큼 신중해요;편안히 챙기는 매력이에요/상대를 너무 재요;현실 감각 좋은 상대예요/돈 자랑은 감점이에요`]];
+const R=['에이스',2,3,4,5,6,7,8,9,10,'시종','기사','여왕','왕'];
+const N='0 I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI'.split(' ');
+const one=(icon,cls='')=>`<i class="${cls}">${icon}</i>`;
+const ALL=M.map((l,i)=>{const[e,n,u,d]=l.split(',');return{n,u,d,t:+'7868779874874574394979'[i],num:N[i],c:'#47276a',art:one(e,'big'),tip:'큰 흐름을 알려주는 메이저 카드예요.'}});
+for(const[s,e,c,tip,t,list]of S)list.split(';').forEach((x,i)=>{
+  const[u,d]=x.split('/');
+  ALL.push({n:`${s} ${R[i]}`,u,d,t:+t[i],c,tip,num:R[i],art:i<10?one(e,i?'':'big').repeat(i+1):one(['🧒','🏇','👸','🤴'][i-10],'big')+one(e)});
+});
+const P={1:['오늘의 설렘'],3:['나의 매력','상대의 마음','우리의 결말'],7:['나의 매력','상대의 첫인상','상대의 속마음','대화 케미','조심할 점','애프터 가능성','인연의 결말']};
+const $=id=>document.getElementById(id);
+let need=3,deck=[],picked=[];
+function reset(){
+  deck=ALL.map(c=>({...c,rev:Math.random()<.3}));
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  picked=[];
+  for(const id of['result','msg','score','deck'])$(id).textContent='';
+  $('copy').hidden=$('out').hidden=true;
+  $('deck').hidden=$('auto').hidden=false;
+  deck.forEach((d,i)=>{
+    const b=document.createElement('button');
+    b.setAttribute('aria-label',(i+1)+'번째 카드');
+    b.onclick=()=>{b.disabled=true;pick(d)};
+    $('deck').append(b);
+  });
+  hint();
+}
+const hint=()=>$('hint').textContent=picked.length<need?`카드 ${need-picked.length}장을 더 골라 주세요.`:'카드가 모두 펼쳐졌어요.';
+function pick(d){
+  if(picked.length>=need)return;
+  picked.push(d);hint();
+  if(picked.length===need){show();$('score').scrollIntoView()}
+}
+const reading=p=>p.rev?p.d:p.u;
+const dir=p=>p.rev?'역방향':'정방향';
+const nm=(id,f)=>$(id).value.trim()||f;
+const couple=()=>$('me').value.trim()||$('you').value.trim()?`${nm('me','나')} ♥ ${nm('you','상대')}`:'';
+const label=i=>P[need][i].replace('나의',nm('me','나')+'의').replace('상대의',nm('you','상대')+'의').replace('우리의',(couple()||'우리')+'의');
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+$('me').onchange=$('you').onchange=()=>{picked.length===need&&show()};
+let score=0;
+function show(){
+  $('deck').hidden=$('auto').hidden=true;
+  score=Math.round(picked.reduce((a,p)=>a+(p.rev?p.t*6:p.t*10+5),0)/need);
+  $('score').textContent=`${couple()} 설렘 지수 ${score}% ${'💗'.repeat(Math.ceil(score/20))}`;
+  $('result').innerHTML=picked.map((p,i)=>`<article class="${p.rev?'rev':''}"><div class="card" style="--c:${p.c}" aria-hidden="true"><b>${p.num}</b><div class="art">${p.art}</div><b>${p.n}</b></div><div><small>${esc(label(i))}</small><h2>${p.n}</h2><small>${dir(p)}</small><p>${reading(p)}</p><p>${p.tip}</p></div></article>`).join('');
+  $('copy').hidden=false;
+}
+$('auto').onclick=()=>{for(const d of deck)if(!picked.includes(d))pick(d)};
+$('copy').onclick=async()=>{
+  const t=[`💘 소개팅 연애 타로`,`${couple()} 설렘 지수 ${score}%`.trim(),...picked.map((p,i)=>`\n[${label(i)}] ${p.n} (${dir(p)})\n${reading(p)}`)].join('\n');
+  try{await navigator.clipboard.writeText(t);$('msg').textContent='결과를 복사했어요.'}
+  catch(e){$('out').hidden=false;$('out').value=t;$('out').select();$('msg').textContent='아래 글을 길게 눌러 복사해 주세요.'}
+};
+$('again').onclick=reset;
+for(const[n,label]of[[1,'한 장'],[3,'세 장'],[7,'일곱 장 풀코스']]){
+  const b=document.createElement('button');
+  b.textContent=label;b.setAttribute('aria-pressed',n===need);
+  b.onclick=()=>{need=n;for(const x of $('modes').children)x.setAttribute('aria-pressed',x===b);reset()};
+  $('modes').append(b);
+}
+reset();
+</script>
+</body>
+</html>
